@@ -1,0 +1,26 @@
+[Unit]
+Description=DEEPX DX_M1 NPU Frigate Object Detection Bridge
+After=network.target
+
+[Service]
+Type=simple
+
+# The user must be in the 'render' group for NPU access (/dev/accel/accel0).
+# Create a service account:  sudo useradd -r -s /usr/sbin/nologin -G render deepx
+User=deepx
+Group=render
+
+WorkingDirectory=/opt/frigate-deepx-detector
+
+# Load configuration from config.env (optional — the dash means "don't fail if missing")
+EnvironmentFile=-/opt/frigate-deepx-detector/config.env
+
+# If dx_engine is not pip-installed, uncomment and adjust PYTHONPATH:
+# Environment=PYTHONPATH=/opt/deepx/dx-runtime/lib/python3.12/site-packages
+
+ExecStart=/opt/frigate-deepx-detector/venv/bin/python server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

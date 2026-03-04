@@ -1,0 +1,34 @@
+services:
+  deepx-detector:
+    build: .
+    container_name: frigate-deepx-detector
+    restart: unless-stopped
+    ports:
+      - "6000:6000"
+
+    # Pass the DEEPX M1 NPU device into the container
+    devices:
+      - /dev/accel/accel0:/dev/accel/accel0
+
+    # The render group is required for NPU device access
+    group_add:
+      - render
+
+    volumes:
+      # Mount your .dxnn model file (required)
+      - ./model.dxnn:/models/model.dxnn:ro
+
+      # Mount the dx_engine Python package from the DX-RT SDK (required)
+      # Adjust the path to match your SDK installation.
+      - /path/to/dx-runtime/venv-dx-runtime/lib/python3.12/site-packages/dx_engine:/usr/local/lib/python3.12/site-packages/dx_engine:ro
+
+      # Mount DXRT native libraries (required)
+      # These are installed by the DX-RT SDK, typically in /usr/local/lib/.
+      - /usr/local/lib/libdxrt.so:/usr/local/lib/libdxrt.so:ro
+      - /usr/local/lib/libonnxruntime.so.1:/usr/local/lib/libonnxruntime.so.1:ro
+
+    environment:
+      - DEEPX_MODEL_PATH=/models/model.dxnn
+      - DEEPX_PORT=6000
+      - DEEPX_SCORE_THRESHOLD=0.5
+      - LD_LIBRARY_PATH=/usr/local/lib

@@ -1,0 +1,27 @@
+# Frigate NVR configuration snippet for the DEEPX DX_M1 NPU detector.
+# Add the 'deepx' entry under the 'detectors' section in your Frigate config.yaml.
+#
+# Replace <HOST_IP> with:
+#   - The machine's LAN IP if Frigate runs in Docker (e.g. 192.168.1.100)
+#   - The Docker bridge gateway IP (typically 172.17.0.1 or 172.20.0.1)
+#   - Do NOT use 'localhost' — it resolves to the container, not the host
+#
+# To find the gateway IP:
+#   docker inspect <frigate_container> --format '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}'
+
+# --- Add alongside an existing detector (recommended) ---
+
+detectors:
+  coral:
+    type: edgetpu
+    device: usb
+  deepx:
+    type: deepstack
+    api_url: http://<HOST_IP>:6000/v1/vision/detection
+
+# --- Or use DEEPX as the only detector ---
+
+# detectors:
+#   deepx:
+#     type: deepstack
+#     api_url: http://<HOST_IP>:6000/v1/vision/detection
